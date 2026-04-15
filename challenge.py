@@ -49,9 +49,35 @@ class MLP:
     def predict(self, X):
         return self.forward(X) # without np.argmax-becuase we do not have a softmax
 
+def generate_data(func_name, n_points=100):
+    """
+    Generate training data for the chosen function.
+    Options: 'abs', 'sin', 'cos', 'simple_poly', 'complex_poly'
+    """
+    if func_name == 'abs':
+        X = np.linspace(-5, 5, n_points).reshape(-1, 1)
+        y = np.abs(X)
+    elif func_name == 'sin':
+        X = np.linspace(-2 * np.pi, 2 * np.pi, n_points).reshape(-1, 1)
+        y = np.sin(X)
+    elif func_name == 'cos':
+        X = np.linspace(-2 * np.pi, 2 * np.pi, n_points).reshape(-1, 1)
+        y = np.cos(X)
+    elif func_name == 'simple_poly':
+        # f(x) = x^2
+        X = np.linspace(-5, 5, n_points).reshape(-1, 1)
+        y = X ** 2
+    elif func_name == 'complex_poly':
+        # f(x) = 0.1*x^4 - 0.5*x^3 + x^2 - 2*x + 1
+        X = np.linspace(-5, 5, n_points).reshape(-1, 1)
+        y = 0.1 * (X ** 4) - 0.5 * (X ** 3) + (X ** 2) - 2 * X + 1
+    else:
+        raise ValueError("Unsupported function. Choose 'abs', 'sin', 'cos', 'simple_poly', or 'complex_poly'.")
+    return X, y
 
+TARGET_FUNCTION = 'abs'
 input_size = 1
-hidden_size = 20
+hidden_size = 128
 output_size = 1
 epochs = 5000
 learning_rate = 0.05
@@ -59,20 +85,19 @@ learning_rate = 0.05
 
 mlp = MLP(input_size, hidden_size, output_size)
 
-X_train = np.linspace(-5,5, 100).reshape(-1, 1)
-y_train = np.abs(X_train)
+X_train, y_train = generate_data(TARGET_FUNCTION)
 
 losses = mlp.train(X_train, y_train, epochs, learning_rate)
 y_pred_train = mlp.predict(X_train)
 
-X_test = np.linspace(-5,5, 100).reshape(-1, 1)
-y_true_test = np.abs(X_train)
+X_test = np.linspace(X_train.min(), X_train.max(), 500).reshape(-1, 1)
+_, y_true_test = generate_data(TARGET_FUNCTION, n_points=500)  # we only need y_true
 y_pred_test = mlp.predict(X_test)
 
 plt.figure(figsize=(12, 5))
 plt.plot(X_test, y_true_test, color='hotpink', linewidth=2, label='Real value')
 plt.plot(X_test, y_pred_test, color='cornflowerblue', linewidth=2, label='Predicted value')
-plt.title('Approximation of MLP model')
+plt.title(f'MLP approximation of {TARGET_FUNCTION}')
 plt.xlabel('x')
 plt.ylabel('y')
 plt.legend()
